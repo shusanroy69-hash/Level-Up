@@ -1,395 +1,236 @@
+
 package com.levelup.rpg
 
 import android.os.Bundle
-import com.levelup.rpg.ui.DashboardScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.MilitaryTech
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.levelup.rpg.ui.DashboardScreen
 
-private val Background = Color(0xFF090B13)
-private val SurfaceDark = Color(0xFF151927)
-private val Purple = Color(0xFF9865FF)
-private val Blue = Color(0xFF4B9CFF)
-private val Gold = Color(0xFFFFC857)
-private val Muted = Color(0xFF9BA4B8)
+private val BackgroundColor = Color(0xFF090B14)
+private val PurpleAccent = Color(0xFF9B72FF)
+private val GoldAccent = Color(0xFFFFC857)
+private val SecondaryText = Color(0xFFA5A8BD)
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
-            LevelUpApp()
+            LevelUpTheme {
+                LevelUpApp()
+            }
         }
     }
 }
 
 @Composable
-fun LevelUpApp() {
-    var selectedTab by remember { mutableStateOf("Home") }
+fun LevelUpTheme(
+    content: @Composable () -> Unit
+) {
+    val colors = darkColorScheme(
+        primary = PurpleAccent,
+        secondary = GoldAccent,
+        background = BackgroundColor,
+        surface = Color(0xFF171A2A),
+        onPrimary = Color.White,
+        onSecondary = Color.Black,
+        onBackground = Color.White,
+        onSurface = Color.White
+    )
 
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            background = Background,
-            surface = SurfaceDark,
-            primary = Purple,
-            secondary = Blue
-        )
+        colorScheme = colors,
+        content = content
+    )
+}
+
+private data class NavigationItem(
+    val title: String,
+    val icon: ImageVector
+)
+
+@Composable
+fun LevelUpApp() {
+
+    val navigationItems = listOf(
+        NavigationItem("Home", Icons.Default.Home),
+        NavigationItem("Missions", Icons.Default.MilitaryTech),
+        NavigationItem("Quiz", Icons.Default.MenuBook),
+        NavigationItem("Ranking", Icons.Default.EmojiEvents),
+        NavigationItem("Profile", Icons.Default.Person)
+    )
+
+    var selectedTab by rememberSaveable {
+        mutableStateOf("Home")
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = BackgroundColor
     ) {
         Scaffold(
-            containerColor = Background,
+            containerColor = BackgroundColor,
             bottomBar = {
                 NavigationBar(
-                    containerColor = Color(0xFF101421),
+                    containerColor = Color(0xFF111322),
                     contentColor = Color.White
                 ) {
-                    val tabs = listOf(
-                        Triple("Home", Icons.Default.Home, "Home"),
-                        Triple("Missions", Icons.Default.Flag, "Missions"),
-                        Triple("Quiz", Icons.Default.School, "Quiz"),
-                        Triple("Ranking", Icons.Default.EmojiEvents, "Ranking"),
-                        Triple("Profile", Icons.Default.Person, "Profile")
-                    )
+                    navigationItems.forEach { item ->
 
-                    tabs.forEach { (label, icon, route) ->
                         NavigationBarItem(
-                            selected = selectedTab == route,
-                            onClick = { selectedTab = route },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label, fontSize = 10.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Purple,
-                                selectedTextColor = Color.White,
-                                indicatorColor = Purple.copy(alpha = 0.18f),
-                                unselectedIconColor = Muted,
-                                unselectedTextColor = Muted
-                            )
+                            selected = selectedTab == item.title,
+                            onClick = {
+                                selectedTab = item.title
+                            },
+                            icon = {
+                                androidx.compose.material3.Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.title
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = item.title,
+                                    fontSize = 10.sp
+                                )
+                            },
+                            alwaysShowLabel = true
                         )
                     }
                 }
             }
-        ) { padding ->
-            when (selectedTab) {
-                "Home" -> HomeScreen(Modifier.padding(padding))
-                "Missions" -> SimpleScreen("MISSIONS", "Your missions will appear here.")
-                "Quiz" -> SimpleScreen("QUIZ", "Knowledge and practice challenges.")
-                "Ranking" -> SimpleScreen("RANKING", "Leaderboard will appear here.")
-                "Profile" -> SimpleScreen("PROFILE", "Your player profile and evolution.")
-            }
-        }
-    }
-}
+        ) { innerPadding ->
 
-@Composable
-private fun HomeScreen(modifier: Modifier = Modifier) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Background),
-        contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        "LEVEL UP",
-                        color = Color.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 2.sp
-                    )
-                    Text(
-                        "YOUR REAL LIFE. YOUR RPG.",
-                        color = Muted,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.5.sp
-                    )
-                }
-
-                IconButton(onClick = {}) {
-                    Icon(
-                        Icons.Default.Settings,
-                        contentDescription = "Settings",
-                        tint = Muted
-                    )
-                }
-            }
-        }
-
-        item {
-            PlayerCard()
-        }
-
-        item {
-            Text(
-                "YOUR PROGRESS",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                letterSpacing = 1.sp
-            )
-        }
-
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ProgressTile(
-                    title = "MIND",
-                    subtitle = "Quiz & Knowledge",
-                    value = "0 EXP",
-                    accent = Blue,
-                    modifier = Modifier.weight(1f)
-                )
-                ProgressTile(
-                    title = "BODY",
-                    subtitle = "Fitness & Training",
-                    value = "0 EXP",
-                    accent = Purple,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        item {
-            Text(
-                "ADVENTURE MENU",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                letterSpacing = 1.sp
-            )
-        }
-
-        item {
-            FeatureCard(
-                title = "MISSIONS",
-                subtitle = "Complete real-life objectives",
-                icon = Icons.Default.Flag,
-                accent = Purple
-            )
-        }
-
-        item {
-            FeatureCard(
-                title = "KNOWLEDGE & QUIZ",
-                subtitle = "Train your mind and expand your knowledge",
-                icon = Icons.Default.School,
-                accent = Blue
-            )
-        }
-
-        item {
-            FeatureCard(
-                title = "FITNESS",
-                subtitle = "Home training • Muscle groups • Progress",
-                icon = Icons.Default.FitnessCenter,
-                accent = Color(0xFF39C6A5)
-            )
-        }
-
-        item {
-            FeatureCard(
-                title = "ACHIEVEMENTS",
-                subtitle = "Collect trophies through verified progress",
-                icon = Icons.Default.EmojiEvents,
-                accent = Gold
-            )
-        }
-
-        item {
-            Text(
-                "Build your mind. Strengthen your skills. Level up.",
-                color = Muted,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun PlayerCard() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                brush = Brush.linearGradient(
-                    listOf(
-                        Color(0xFF282047),
-                        Color(0xFF171D35),
-                        Color(0xFF111827)
-                    )
-                ),
-                shape = RoundedCornerShape(22.dp)
-            )
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .background(
-                        Purple.copy(alpha = 0.2f),
-                        RoundedCornerShape(20.dp)
-                    ),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .background(BackgroundColor)
             ) {
-                Icon(
-                    Icons.Default.Shield,
-                    contentDescription = "Player avatar",
-                    tint = Purple,
-                    modifier = Modifier.size(38.dp)
-                )
-            }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "PLAYER",
-                    color = Muted,
-                    fontSize = 10.sp,
-                    letterSpacing = 2.sp
-                )
-                Text(
-                    "New Adventurer",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 19.sp
-                )
-                Text(
-                    "BRONZE I  •  LEVEL 0",
-                    color = Gold,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                when (selectedTab) {
+
+                    "Home" -> {
+                        DashboardScreen(
+                            onOpenMissions = {
+                                selectedTab = "Missions"
+                            },
+                            onOpenQuiz = {
+                                selectedTab = "Quiz"
+                            },
+                            onOpenFitness = {
+                                selectedTab = "Missions"
+                            },
+                            onOpenAchievements = {
+                                selectedTab = "Profile"
+                            },
+                            onOpenRanking = {
+                                selectedTab = "Ranking"
+                            },
+                            onOpenProfile = {
+                                selectedTab = "Profile"
+                            }
+                        )
+                    }
+
+                    "Missions" -> {
+                        PlaceholderScreen(
+                            title = "MISSIONS",
+                            description = "Your missions and challenges will appear here."
+                        )
+                    }
+
+                    "Quiz" -> {
+                        PlaceholderScreen(
+                            title = "KNOWLEDGE & QUIZ",
+                            description = "Train your mind through quizzes and learning."
+                        )
+                    }
+
+                    "Ranking" -> {
+                        PlaceholderScreen(
+                            title = "RANKING",
+                            description = "Your competitive ranking will appear here."
+                        )
+                    }
+
+                    "Profile" -> {
+                        PlaceholderScreen(
+                            title = "PLAYER PROFILE",
+                            description = "Your player profile and achievements will appear here."
+                        )
+                    }
+                }
             }
         }
+    }
+}
 
-        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("TOTAL EXP", color = Muted, fontSize = 10.sp)
-                Text("0", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text("NEXT LEVEL", color = Muted, fontSize = 10.sp)
-                Text("100 EXP", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
-        LinearProgressIndicator(
-            progress = { 0f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(7.dp),
-            color = Purple,
-            trackColor = Color.White.copy(alpha = 0.12f)
+@Composable
+private fun PlaceholderScreen(
+    title: String,
+    description: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BackgroundColor)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = title,
+            color = GoldAccent,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
         )
 
         Text(
-            "0 / 100 EXP  •  100 EXP remaining",
-            color = Muted,
-            fontSize = 11.sp
+            text = "Coming Soon",
+            color = Color.White,
+            fontSize = 27.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 14.dp)
         )
-    }
-}
 
-@Composable
-private fun ProgressTile(
-    title: String,
-    subtitle: String,
-    value: String,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .background(SurfaceDark, RoundedCornerShape(18.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        Text(title, color = accent, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = Muted, fontSize = 10.sp)
-        Text(value, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-    }
-}
-
-@Composable
-private fun FeatureCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    accent: Color
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(SurfaceDark, RoundedCornerShape(18.dp))
-            .clickable { }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(accent.copy(alpha = 0.14f), RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = accent)
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(3.dp))
-            Text(subtitle, color = Muted, fontSize = 11.sp)
-        }
-
-        Icon(
-            Icons.Default.ChevronRight,
-            contentDescription = "Open",
-            tint = Muted
+        Text(
+            text = description,
+            color = SecondaryText,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 10.dp)
         )
-    }
-}
-
-@Composable
-private fun SimpleScreen(title: String, subtitle: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Muted)
     }
 }
