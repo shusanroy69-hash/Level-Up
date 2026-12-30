@@ -1,6 +1,7 @@
 package com.levelup.rpg
 
 import android.os.Bundle
+import com.levelup.rpg.ui.DashboardScreen
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
